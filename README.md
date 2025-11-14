@@ -1,3 +1,4 @@
+[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/Hp44hgH7)
 # HW4: Game Night!
 
 Get ready for Game Night! In this homework assignment, you will be building a board game with a graphical user interface (GUI) using the Qt framework. This homework is designed to give you hands-on practice with all the concepts we've learned in class, applying them to a fun and interactive application.
