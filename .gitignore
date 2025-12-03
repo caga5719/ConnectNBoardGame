@@ -43,6 +43,4 @@
 # qt creator amd build files
 build/
 .qtcreator/
-*.pro
-
-#
+*.pro.user
