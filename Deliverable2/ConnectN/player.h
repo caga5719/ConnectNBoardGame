@@ -9,35 +9,29 @@ public:
     Player(QString name, QString color);
 
     QString getName() const { return name_; }
-    void setName(QString name) { name_ = name; }
-
     QString getColor() const { return color_; }
-    void setColor(QString color) { color_ = color; }
-
 
     int getGamesPlayed() const { return games_played_; }
-    void setGamesPlayed(int games) { games_played_ = games; }
-
     int getGamesWon() const { return games_won_; }
-    void setGamesWon(int games) { games_won_ = games; }
-
     double getWinPercentage() const { return win_percentage_; }
-    void updateWinPercentage();
+
+    void incrementGamesPlayed() { games_played_++; }
+    void incrementGamesWon() { games_won_++; updateWinPercentage(); }
 
     //powerup availability getters/setters
     bool getClearRowColAvail() const { return clear_row_col_avail_; }
-    void setClearRowColAvail(bool avail) { clear_row_col_avail_ = avail; }
-
     bool getReplOppColorAvail() const { return repl_opp_color_avail_; }
-    void setReplOppColorAvail(bool avail) { repl_opp_color_avail_ = avail; }
-
+    void useClearRowCol() { clear_row_col_avail_ = false; }
+    void useReplOppColor() { repl_opp_color_avail_ = false; }
 
     int getRoundsWon() const { return rounds_won_; }
-    void setRoundsWon(int rounds) { rounds_won_ = rounds; }
+    void incrementRoundsWon() { rounds_won_++; }
 
-    void resetPowerUps();
+    void resetPowerUps() { clear_row_col_avail_ = true; repl_opp_color_avail_ = true; }
 
 private:
+    void updateWinPercentage();
+
     QString name_;
     QString color_;
     int games_played_;
@@ -46,7 +40,6 @@ private:
     bool clear_row_col_avail_;
     bool repl_opp_color_avail_;
     int rounds_won_;
-
 };
 
 #endif // PLAYER_H

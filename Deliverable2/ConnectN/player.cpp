@@ -7,19 +7,9 @@ Player::Player(QString name, QString color)
 {
 }
 
-
 //calculate and update the win percentage
 void Player::updateWinPercentage()
 {
-    if (games_played_ > 0) {
-        win_percentage_ = (static_cast<double>(games_won_) / games_played_) * 100.0;
-    } else {
-        win_percentage_ = 0.0;
-    }
-}
-
-void Player::resetPowerUps()
-{
-    clear_row_col_avail_ = true;
-    repl_opp_color_avail_ = true;
+    win_percentage_ = games_played_ > 0 ?
+                          (static_cast<double>(games_won_) / games_played_) * 100.0 : 0.0;
 }

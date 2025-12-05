@@ -14,8 +14,8 @@ Tile::Tile(const int x, const int y, const int scene_width, const int scene_heig
 Tile* Tile::clone(int x, int y, int row, int col) const
 {
     Tile* cloned = new Tile(x, y, scene_width_, scene_height_, row, col);
-    cloned->background_color_ = this->background_color_;
-    cloned->disk_color_ = this->disk_color_;
+    cloned->background_color_ = background_color_;
+    cloned->disk_color_ = disk_color_;
     return cloned;
 }
 
@@ -40,10 +40,7 @@ void Tile::paint(QPainter *painter, const QStyleOptionGraphicsItem *item, QWidge
     QBrush b = painter->brush();
 
     //make the tile brighter when mouse hovers over it
-    QColor bg = background_color_;
-    if (highlighted_) {
-        bg = bg.lighter(120);
-    }
+    QColor bg = highlighted_ ? background_color_.lighter(120) : background_color_;
 
     painter->setBrush(QBrush(bg));
     painter->drawRect(boundingRect());
@@ -57,7 +54,6 @@ void Tile::setDiskColor(QColor color)
     disk_color_ = color;
     update();  //redraw the tile
 }
-
 
 void Tile::setOwner(int player)
 {
@@ -81,7 +77,6 @@ void Tile::hoverEnterEvent(QGraphicsSceneHoverEvent *event)
     Q_UNUSED(event);
     highlight(true);
 }
-
 
 void Tile::hoverLeaveEvent(QGraphicsSceneHoverEvent *event)
 {

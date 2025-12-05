@@ -55,7 +55,6 @@ MainWindow::MainWindow(QWidget *parent)
     button_layout->addStretch();
 
     main_layout->addLayout(button_layout);
-
     setCentralWidget(central);
 
     connect(leaderboard_btn_, &QPushButton::clicked, this, &MainWindow::showLeaderboard);
@@ -91,14 +90,11 @@ QString MainWindow::getProjectDirectory()
     QDir dir(app_path);
 
     //navigate up from build directory to find ConnectN source directory
-    //typical structure: ConnectN/build-ConnectN-Desktop-Debug/
     while (!dir.isRoot()) {
         if (dir.dirName() == "ConnectN" || dir.exists("ConnectN.pro")) {
             return dir.absolutePath();
         }
-        if (!dir.cdUp()) {
-            break;
-        }
+        if (!dir.cdUp()) break;
     }
 
     //if we can't find it, check current directory
@@ -136,15 +132,13 @@ void MainWindow::startNewGame()
     ed_->exec();
 
     current_round_ = 1;
-    player1_->setRoundsWon(0);
-    player2_->setRoundsWon(0);
     updateScoreDisplay();
 }
 
 void MainWindow::handleRoundOver(int winner)
 {
     Player* winning_player = (winner == 1) ? player1_ : player2_;
-    winning_player->setRoundsWon(winning_player->getRoundsWon() + 1);
+    winning_player->incrementRoundsWon();
 
     QMessageBox::information(this, "Round Over",
                              QString("%1 wins Round %2!").arg(winning_player->getName()).arg(current_round_));
@@ -165,7 +159,6 @@ void MainWindow::handleTimeExpired()
     status_label_->setText("Time expired! Turn skipped.");
 }
 
-
 void MainWindow::updateScoreDisplay()
 {
     score_label_->setText(QString("Round %1 of %2 | %3: %4 - %5: %6")
@@ -173,18 +166,16 @@ void MainWindow::updateScoreDisplay()
                               .arg(player1_->getName()).arg(player1_->getRoundsWon())
                               .arg(player2_->getName()).arg(player2_->getRoundsWon()));
 }
+
 //end the game and update stats
 void MainWindow::endGame()
 {
     Player* winner = (player1_->getRoundsWon() > player2_->getRoundsWon()) ? player1_ : player2_;
     Player* loser = (winner == player1_) ? player2_ : player1_;
 
-    winner->setGamesPlayed(winner->getGamesPlayed() + 1);
-    winner->setGamesWon(winner->getGamesWon() + 1);
-    winner->updateWinPercentage();
-
-    loser->setGamesPlayed(loser->getGamesPlayed() + 1);
-    loser->updateWinPercentage();
+    winner->incrementGamesPlayed();
+    winner->incrementGamesWon();
+    loser->incrementGamesPlayed();
 
     QMessageBox::information(this, "Game Over",
                              QString("%1 wins the game %2-%3!")
@@ -192,12 +183,10 @@ void MainWindow::endGame()
                                  .arg(winner->getRoundsWon())
                                  .arg(loser->getRoundsWon()));
 
-
     saveLeaderboard();
 
-    int choice = QMessageBox::question(this, "Play Again?", "Would you like to play again?",
-                                       QMessageBox::Yes | QMessageBox::No);
-    if (choice == QMessageBox::Yes) {
+    if (QMessageBox::question(this, "Play Again?", "Would you like to play again?",
+                              QMessageBox::Yes | QMessageBox::No) == QMessageBox::Yes) {
         delete player1_;
         delete player2_;
         startNewGame();
@@ -209,36 +198,29 @@ void MainWindow::endGame()
 void MainWindow::showLeaderboard()
 {
     QString leaderboard_text = "=== LEADERBOARD ===\n\n";
-
     QString csv_path = getProjectDirectory() + "/leaderboard.csv";
 
     QFile file(csv_path);
     if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         QTextStream in(&file);
-        QString line = in.readLine();  //skip header
+        in.readLine();  //skip header
 
         int count = 0;
         while (!in.atEnd() && count < 20) {
-            line = in.readLine();
+            QString line = in.readLine();
             if (!line.isEmpty()) {
                 QStringList parts = line.split(",");
                 if (parts.size() >= 4) {
-                    leaderboard_text += QString("%1. %2 - Games: %3, Wins: %4, Win%: %5\n")
-                    .arg(count + 1)
-                        .arg(parts[0])  //name
-                        .arg(parts[1])  //games played
-                        .arg(parts[2])  //games won
-                        .arg(parts[3]); //win percentage
+                    leaderboard_text += QString("%1. %2 - Games: %3, Wins: %4, Win%%: %5\n")
+                    .arg(count + 1).arg(parts[0]).arg(parts[1])
+                        .arg(parts[2]).arg(parts[3]);
                     count++;
                 }
             }
         }
         file.close();
 
-        if (count == 0) {
-            leaderboard_text += "No games played yet.\n";
-        }
-
+        if (count == 0) leaderboard_text += "No games played yet.\n";
         leaderboard_text += QString("\n(CSV file location: %1)").arg(csv_path);
     } else {
         leaderboard_text += "No leaderboard data yet.\n";
@@ -258,12 +240,8 @@ void MainWindow::showPowerUps()
     QStringList options;
 
     //only show powerups that current player hasn't used
-    if (current->getClearRowColAvail()) {
-        options << "Clear Row/Column";
-    }
-    if (current->getReplOppColorAvail()) {
-        options << "Swap Opponent Disk Color";
-    }
+    if (current->getClearRowColAvail()) options << "Clear Row/Column";
+    if (current->getReplOppColorAvail()) options << "Swap Opponent Disk Color";
     options << "Cancel";
 
     if (options.size() == 1) {
@@ -295,10 +273,9 @@ void MainWindow::showPowerUps()
 
 void MainWindow::quitGame()
 {
-    int choice = QMessageBox::question(this, "Quit Game",
-                                       "Are you sure you want to quit? (Current game will be forfeited)",
-                                       QMessageBox::Yes | QMessageBox::No);
-    if (choice == QMessageBox::Yes) {
+    if (QMessageBox::question(this, "Quit Game",
+                              "Are you sure you want to quit? (Current game will be forfeited)",
+                              QMessageBox::Yes | QMessageBox::No) == QMessageBox::Yes) {
         close();
     }
 }
@@ -308,10 +285,7 @@ void MainWindow::quitGame()
 void MainWindow::saveLeaderboard()
 {
     QString csv_path = getProjectDirectory() + "/leaderboard.csv";
-
     QFile file(csv_path);
-
-    //check if file exists to determine if we need to write header
     bool file_exists = file.exists();
 
     if (file.open(QIODevice::Append | QIODevice::Text)) {
@@ -323,18 +297,13 @@ void MainWindow::saveLeaderboard()
         }
 
         //write both players' stats
-        out << player1_->getName() << ","
-            << player1_->getGamesPlayed() << ","
-            << player1_->getGamesWon() << ","
-            << QString::number(player1_->getWinPercentage(), 'f', 2) << "\n";
+        out << player1_->getName() << "," << player1_->getGamesPlayed() << ","
+            << player1_->getGamesWon() << "," << QString::number(player1_->getWinPercentage(), 'f', 2) << "\n";
 
-        out << player2_->getName() << ","
-            << player2_->getGamesPlayed() << ","
-            << player2_->getGamesWon() << ","
-            << QString::number(player2_->getWinPercentage(), 'f', 2) << "\n";
+        out << player2_->getName() << "," << player2_->getGamesPlayed() << ","
+            << player2_->getGamesWon() << "," << QString::number(player2_->getWinPercentage(), 'f', 2) << "\n";
 
         file.close();
-
         qDebug() << "Leaderboard saved to:" << csv_path;
     } else {
         qDebug() << "Failed to open leaderboard file for writing:" << csv_path;

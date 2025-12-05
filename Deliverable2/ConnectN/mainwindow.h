@@ -49,7 +49,7 @@ private:
     Player* player2_;
 
     int current_round_;
-    const int MAX_ROUNDS_ = 3;  //best of 3 rounds
+    const int MAX_ROUNDS_ = 3;  // est of 3 rounds
 
     QLabel* timer_label_;
     QLabel* status_label_;

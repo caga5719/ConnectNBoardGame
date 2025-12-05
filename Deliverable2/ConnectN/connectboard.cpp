@@ -21,10 +21,10 @@ ConnectBoard* ConnectBoard::getInstance(QGraphicsView* board_view,
 
 ConnectBoard::ConnectBoard(QGraphicsView* board_view, QLabel* timer_label, QLabel* status_label)
     : board_view_(board_view), timer_label_(timer_label), status_label_(status_label),
+    rows_(0), cols_(0),
     current_player_(1), game_over_(false), time_remaining_(7),
     player1_(nullptr), player2_(nullptr),
-    clear_powerup_active_(false), swap_powerup_active_(false),
-    rows_(0), cols_(0)
+    clear_powerup_active_(false), swap_powerup_active_(false)
 {
     board_scene_ = new QGraphicsScene;
     board_view_->setBackgroundBrush(QBrush(QColor(50, 255, 0)));
@@ -55,7 +55,6 @@ void ConnectBoard::clearBoard()
 
     //clear the board vector
     board_.clear();
-
     rows_ = 0;
     cols_ = 0;
     game_over_ = false;
@@ -111,7 +110,6 @@ Player* ConnectBoard::getCurrentPlayer() const
     return (current_player_ == 1) ? player1_ : player2_;
 }
 
-
 void ConnectBoard::WinningDiskCountSubmitted(int winning_disk_count)
 {
     winning_disk_count_ = winning_disk_count;
@@ -132,10 +130,8 @@ void ConnectBoard::handleTileClick(int row, int col)
     if (swap_powerup_active_) {
         if (board_[row][col]->getOwner() != 0) {
             executeSwapPowerUp(row, col);
-        } else {
-            if (status_label_) {
-                status_label_->setText("No disk there! Click on a disk.");
-            }
+        } else if (status_label_) {
+            status_label_->setText("No disk there! Click on a disk.");
         }
         return;
     }
@@ -202,14 +198,13 @@ bool ConnectBoard::checkDirection(int row, int col, int dRow, int dCol)
     return count >= winning_disk_count_;
 }
 
-
 void ConnectBoard::switchPlayer()
 {
     current_player_ = (current_player_ == 1) ? 2 : 1;
     time_remaining_ = 7;
     startTurnTimer();
 
-    Player* current = (current_player_ == 1) ? player1_ : player2_;
+    Player* current = getCurrentPlayer();
     if (current && status_label_) {
         status_label_->setText(QString("%1's Turn").arg(current->getName()));
     }
@@ -298,11 +293,10 @@ void ConnectBoard::executeClearPowerUp(int row, int col)
 
     //mark powerup as used for current player only
     if (current) {
-        current->setClearRowColAvail(false);
-    }
-
-    if (current && status_label_) {
-        status_label_->setText(QString("%1's Turn").arg(current->getName()));
+        current->useClearRowCol();
+        if (status_label_) {
+            status_label_->setText(QString("%1's Turn").arg(current->getName()));
+        }
     }
 }
 
@@ -333,10 +327,9 @@ void ConnectBoard::executeSwapPowerUp(int row, int col)
 
     //mark powerup as used for current player only
     if (current) {
-        current->setReplOppColorAvail(false);
-    }
-
-    if (current && status_label_) {
-        status_label_->setText(QString("%1's Turn").arg(current->getName()));
+        current->useReplOppColor();
+        if (status_label_) {
+            status_label_->setText(QString("%1's Turn").arg(current->getName()));
+        }
     }
 }

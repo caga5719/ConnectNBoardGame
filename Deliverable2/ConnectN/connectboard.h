@@ -15,7 +15,7 @@ class ConnectBoard : public QObject
     Q_OBJECT
 
 public:
-    //singleton pattern
+    //ssingleton pattern
     static ConnectBoard* getInstance(QGraphicsView* board_view = nullptr,
                                      QLabel* timer_label = nullptr,
                                      QLabel* status_label = nullptr);
@@ -52,7 +52,7 @@ private:
     //singleton - private constructor
     explicit ConnectBoard(QGraphicsView* board_view, QLabel* timer_label, QLabel* status_label);
 
-    //delete copy constructor and assignment operator
+    //Delete copy constructor and assignment operator
     ConnectBoard(const ConnectBoard&) = delete;
     ConnectBoard& operator=(const ConnectBoard&) = delete;
 
