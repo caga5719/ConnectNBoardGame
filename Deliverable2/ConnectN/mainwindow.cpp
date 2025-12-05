@@ -140,8 +140,7 @@ void MainWindow::handleRoundOver(int winner)
     Player* winning_player = (winner == 1) ? player1_ : player2_;
     winning_player->incrementRoundsWon();
 
-    QMessageBox::information(this, "Round Over",
-                             QString("%1 wins Round %2!").arg(winning_player->getName()).arg(current_round_));
+    QMessageBox::information(this, "Round Over", QString("%1 wins Round %2!").arg(winning_player->getName()).arg(current_round_));
 
 
     //check if game is over (someone won 2 rounds or hit max rounds)
@@ -161,9 +160,8 @@ void MainWindow::handleTimeExpired()
 
 void MainWindow::updateScoreDisplay()
 {
-    score_label_->setText(QString("Round %1 of %2 | %3: %4 - %5: %6")
-                              .arg(current_round_).arg(MAX_ROUNDS_)
-                              .arg(player1_->getName()).arg(player1_->getRoundsWon())
+    score_label_->setText(QString("Round %1 of %2 | %3: %4 - %5: %6").arg(current_round_).arg(MAX_ROUNDS_)
+                            .arg(player1_->getName()).arg(player1_->getRoundsWon())
                               .arg(player2_->getName()).arg(player2_->getRoundsWon()));
 }
 
@@ -177,11 +175,7 @@ void MainWindow::endGame()
     winner->incrementGamesWon();
     loser->incrementGamesPlayed();
 
-    QMessageBox::information(this, "Game Over",
-                             QString("%1 wins the game %2-%3!")
-                                 .arg(winner->getName())
-                                 .arg(winner->getRoundsWon())
-                                 .arg(loser->getRoundsWon()));
+    QMessageBox::information(this, "Game Over", QString("%1 wins the game %2-%3!").arg(winner->getName()).arg(winner->getRoundsWon()).arg(loser->getRoundsWon()));
 
     saveLeaderboard();
 
@@ -197,7 +191,7 @@ void MainWindow::endGame()
 
 void MainWindow::showLeaderboard()
 {
-    QString leaderboard_text = "=== LEADERBOARD ===\n\n";
+    QString leaderboard_text = "***LEADERBOARD:\n\n";
     QString csv_path = getProjectDirectory() + "/leaderboard.csv";
 
     QFile file(csv_path);
@@ -206,7 +200,7 @@ void MainWindow::showLeaderboard()
         in.readLine();  //skip header
 
         int count = 0;
-        while (!in.atEnd() && count < 20) {
+        while (!in.atEnd() && count < 10) {
             QString line = in.readLine();
             if (!line.isEmpty()) {
                 QStringList parts = line.split(",");
